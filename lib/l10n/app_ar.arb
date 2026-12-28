@@ -565,5 +565,6 @@
         "type": "int"
       }
     }
-  }
+  },
+  "promoInstall": "حمّل"
 }

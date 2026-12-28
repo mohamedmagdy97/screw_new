@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:screenshot/screenshot.dart';
+import 'package:screw_calculator/core/season/season_scope.dart';
 import 'package:screw_calculator/core/constants/app_links.dart';
 import 'package:screw_calculator/core/l10n/content_direction.dart';
 import 'package:screw_calculator/core/theme/app_palette.dart';
@@ -33,6 +34,7 @@ List<ShareResultEntry> resultEntries(DashboardState state) {
 /// كارت النتيجة الجاهز للمشاركة (بنفس اتجاه ولغة الشاشة).
 Widget buildResultCard(BuildContext context, DashboardState state) {
   final l10n = AppLocalizations.of(context);
+  final season = seasonNow;
   final entries = resultEntries(state);
   final best = entries.isEmpty ? null : entries.first.total;
   final worst = entries.isEmpty ? null : entries.last.total;
@@ -56,6 +58,8 @@ Widget buildResultCard(BuildContext context, DashboardState state) {
           downloadLabel: l10n.shareCardDownload,
           downloadUrl: AppLinks.playStore,
           madeByLabel: l10n.aboutMadeBy,
+          season: season.dress,
+          greeting: season.greeting,
         ),
       ),
     ),

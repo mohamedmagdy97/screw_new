@@ -3,6 +3,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:screenshot/screenshot.dart';
+import 'package:screw_calculator/core/season/season_scope.dart';
+import 'package:screw_calculator/core/season/season_decor.dart';
+import 'package:screw_calculator/core/season/season_art.dart';
 import 'package:screw_calculator/app/di/service_locator.dart';
 import 'package:screw_calculator/core/l10n/content_direction.dart';
 import 'package:screw_calculator/core/models/player_model.dart';
@@ -130,33 +133,55 @@ class _DashboardViewState extends State<_DashboardView> {
         final palette = ctx.palette;
         final l10n = AppLocalizations.of(ctx);
         return AppDialog(
-          icon: Icons.emoji_events_rounded,
+          // في المناسبة رمزها بياخد مكان الكاس.
+          icon: seasonNow.greeting == null ? Icons.emoji_events_rounded : null,
           tone: AppDialogTone.success,
           title: l10n.gameOver,
-          content: Column(
-            children: [
-              _ResultPill(text: l10n.winnerLabel(winners), color: palette.gold),
-              const SizedBox(height: 8),
-              _ResultPill(text: l10n.loserLabel(losers), color: palette.lose),
-              const SizedBox(height: 16),
-              _DialogAction(
-                key: const ValueKey('result-share'),
-                icon: Icons.ios_share_rounded,
-                label: l10n.shareResultNow,
-                filled: true,
-                onPressed: () => shareResultCard(context, cubit),
+          // بيتمرّر على الشاشات الصغيرة.
+          content: Flexible(
+            child: SingleChildScrollView(
+              child: Column(
+                children: [
+                  if (seasonNow case (:final dress?, :final greeting?)) ...[
+                    SeasonMark(size: 68, season: dress),
+                    CustomText(
+                      text: greeting,
+                      fontSize: 16,
+                      fontFamily: AppFonts.bold,
+                      color: palette.gold,
+                    ),
+                    const SizedBox(height: 10),
+                  ],
+                  _ResultPill(
+                    text: l10n.winnerLabel(winners),
+                    color: palette.gold,
+                  ),
+                  const SizedBox(height: 8),
+                  _ResultPill(
+                    text: l10n.loserLabel(losers),
+                    color: palette.lose,
+                  ),
+                  const SizedBox(height: 16),
+                  _DialogAction(
+                    key: const ValueKey('result-share'),
+                    icon: Icons.ios_share_rounded,
+                    label: l10n.shareResultNow,
+                    filled: true,
+                    onPressed: () => shareResultCard(context, cubit),
+                  ),
+                  const SizedBox(height: 8),
+                  _DialogAction(
+                    key: const ValueKey('result-rematch'),
+                    icon: Icons.replay_rounded,
+                    label: l10n.rematch,
+                    onPressed: () async {
+                      Navigator.pop(ctx);
+                      await cubit.rematch();
+                    },
+                  ),
+                ],
               ),
-              const SizedBox(height: 8),
-              _DialogAction(
-                key: const ValueKey('result-rematch'),
-                icon: Icons.replay_rounded,
-                label: l10n.rematch,
-                onPressed: () async {
-                  Navigator.pop(ctx);
-                  await cubit.rematch();
-                },
-              ),
-            ],
+            ),
           ),
           actions: [
             Expanded(
@@ -223,85 +248,99 @@ class _DashboardViewState extends State<_DashboardView> {
               onResetConfirmed: cubit.resetGame,
             ),
             bottomNavigationBar: const BottomNavigationText(),
-            body: Column(
-              children: [
-                const MarqueeBar(),
-                const SizedBox(height: 8),
-                Expanded(
-                  child: Stack(
-                    alignment: Alignment.center,
-                    children: [
-                      Directionality(
-                        textDirection: context.contentDirection,
-                        child: Column(
-                          children: [
-                            RoundHeader(
-                              cubit: cubit,
-                              round: round,
-                              readOnly: widget.fromHistory,
-                            ),
-                            Expanded(
-                              child: SingleChildScrollView(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 16,
-                                  vertical: 1,
+            body: SeasonBuilder(
+              builder: (context, dress, _) => SeasonBackdrop(
+                season: dress,
+                child: Column(
+                  children: [
+                    const MarqueeBar(),
+                    const SizedBox(height: 8),
+                    Expanded(
+                      child: Stack(
+                        alignment: Alignment.center,
+                        children: [
+                          Directionality(
+                            textDirection: context.contentDirection,
+                            child: Column(
+                              children: [
+                                RoundHeader(
+                                  cubit: cubit,
+                                  round: round,
+                                  readOnly: widget.fromHistory,
                                 ),
-                                child: Column(
-                                  children: [
-                                    Screenshot(
-                                      controller: _screenshotController,
-                                      child: state.showTeamsView
-                                          ? _TeamsBoard(
-                                              cubit: cubit,
-                                              state: state,
-                                            )
-                                          : _PlayersBoard(
-                                              cubit: cubit,
-                                              state: state,
+                                Expanded(
+                                  child: SingleChildScrollView(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 16,
+                                      vertical: 1,
+                                    ),
+                                    child: Column(
+                                      children: [
+                                        Screenshot(
+                                          controller: _screenshotController,
+                                          child: state.showTeamsView
+                                              ? _TeamsBoard(
+                                                  cubit: cubit,
+                                                  state: state,
+                                                )
+                                              : _PlayersBoard(
+                                                  cubit: cubit,
+                                                  state: state,
+                                                ),
+                                        ),
+                                        _ActionsRow(
+                                          cubit: cubit,
+                                          screenshotController:
+                                              _screenshotController,
+                                          teamsView: state.showTeamsView,
+                                          fromHistory: widget.fromHistory,
+                                        ),
+                                        if (!widget.fromHistory)
+                                          Padding(
+                                            padding: const EdgeInsets.only(
+                                              bottom: 20,
                                             ),
+                                            child: _LiveButton(
+                                              live: _live,
+                                              onTap: () => _openLive(cubit),
+                                            ),
+                                          ),
+                                      ],
                                     ),
-                                    _ActionsRow(
-                                      cubit: cubit,
-                                      screenshotController:
-                                          _screenshotController,
-                                      teamsView: state.showTeamsView,
-                                      fromHistory: widget.fromHistory,
-                                    ),
-                                    if (!widget.fromHistory)
-                                      Padding(
-                                        padding: const EdgeInsets.only(
-                                          bottom: 20,
-                                        ),
-                                        child: _LiveButton(
-                                          live: _live,
-                                          onTap: () => _openLive(cubit),
-                                        ),
-                                      ),
-                                  ],
+                                  ),
                                 ),
-                              ),
+                              ],
                             ),
-                          ],
-                        ),
-                      ),
-                      ConfettiWidget(
-                        confettiController: _confettiController,
-                        blastDirectionality: BlastDirectionality.explosive,
-                        colors: const [
-                          Colors.green,
-                          Colors.blue,
-                          Colors.pink,
-                          Colors.orange,
-                          Colors.purple,
+                          ),
+                          ConfettiWidget(
+                            confettiController: _confettiController,
+                            blastDirectionality: BlastDirectionality.explosive,
+                            colors: dress == null
+                                ? const [
+                                    Colors.green,
+                                    Colors.blue,
+                                    Colors.pink,
+                                    Colors.orange,
+                                    Colors.purple,
+                                  ]
+                                : [
+                                    lookOf(dress).accent,
+                                    lookOf(dress).sky[0],
+                                    Colors.white,
+                                  ],
+                            createParticlePath: dress == null
+                                ? null
+                                : seasonConfetti,
+                            gravity: 0.3,
+                            emissionFrequency: 0.05,
+                            numberOfParticles: 25,
+                          ),
                         ],
-                        gravity: 0.3,
-                        emissionFrequency: 0.05,
-                        numberOfParticles: 25,
                       ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
-              ],
+              ),
             ),
           ),
         );

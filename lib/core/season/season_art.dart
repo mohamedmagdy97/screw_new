@@ -696,6 +696,92 @@ void paintSeasonEmblem(
   }
 }
 
+/// رمز المناسبة لوحده من غير خلفية (كارت الفايز).
+class SeasonMark extends StatelessWidget {
+  const SeasonMark({required this.size, required this.season, super.key});
+
+  final double size;
+  final String season;
+
+  @override
+  Widget build(BuildContext context) =>
+      CustomPaint(size: Size.square(size), painter: _Mark(season));
+}
+
+class _Mark extends CustomPainter {
+  const _Mark(this.season);
+
+  final String season;
+
+  @override
+  void paint(Canvas canvas, Size size) =>
+      paintSeasonEmblem(canvas, size.width, season, word: false);
+
+  @override
+  bool shouldRepaint(_Mark old) => old.season != season;
+}
+
+/// أفق مساجد (رمضان والعيد) على قاع المساحة.
+void paintMosqueSkyline(Canvas canvas, Rect area, Color color) {
+  final h = area.height, b = area.bottom;
+  final path = Path();
+  void dome(double x, double r, double base) {
+    path
+      ..addRect(Rect.fromLTRB(x - r, b - base, x + r, b))
+      ..moveTo(x - r * .92, b - base)
+      ..cubicTo(
+        x - r * 1.15,
+        b - base - r * .95,
+        x - r * .25,
+        b - base - r * 1.15,
+        x,
+        b - base - r * 1.65,
+      )
+      ..cubicTo(
+        x + r * .25,
+        b - base - r * 1.15,
+        x + r * 1.15,
+        b - base - r * .95,
+        x + r * .92,
+        b - base,
+      )
+      ..close();
+  }
+
+  void minaret(double x, double tall) {
+    final w = h * .055;
+    path
+      ..addRect(Rect.fromLTRB(x - w, b - tall, x + w, b))
+      ..addRect(
+        Rect.fromLTRB(x - w * 1.7, b - tall * .72, x + w * 1.7, b - tall * .67),
+      )
+      ..addRect(
+        Rect.fromLTRB(x - w * 1.7, b - tall, x + w * 1.7, b - tall * .96),
+      )
+      ..moveTo(x - w * 1.2, b - tall)
+      ..lineTo(x, b - tall - h * .2)
+      ..lineTo(x + w * 1.2, b - tall)
+      ..close();
+  }
+
+  double at(double f) => area.left + area.width * f;
+  path.addRect(Rect.fromLTRB(area.left, b - h * .14, area.right, b));
+  dome(at(.24), h * .25, h * .26);
+  dome(at(.1), h * .13, h * .2);
+  dome(at(.39), h * .13, h * .2);
+  dome(at(.76), h * .2, h * .22);
+  dome(at(.9), h * .11, h * .18);
+  minaret(at(.02), h * .56);
+  minaret(at(.47), h * .74);
+  minaret(at(.62), h * .6);
+  minaret(at(.97), h * .52);
+  canvas.drawPath(path, _fill(color));
+}
+
+/// شكل ورقة الكونفيتي في المناسبة: نجمة.
+Path seasonConfetti(Size size) =>
+    _star(size.center(Offset.zero), size.shortestSide * .7);
+
 /// اللوجو جوه التطبيق: مربع مدوّر بخلفية المناسبة.
 class SeasonLogo extends StatelessWidget {
   const SeasonLogo({required this.size, this.season, super.key});

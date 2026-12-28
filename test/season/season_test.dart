@@ -2,6 +2,20 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:screw_calculator/app/di/service_locator.dart';
+import 'package:screw_calculator/core/models/player_model.dart';
+import 'package:screw_calculator/features/dashboard/domain/repositories/active_game_repository.dart';
+import 'package:screw_calculator/features/dashboard/domain/repositories/dashboard_repository.dart';
+import 'package:screw_calculator/features/dashboard/domain/repositories/last_game_publisher.dart';
+import 'package:screw_calculator/features/dashboard/domain/usecases/save_game_usecase.dart';
+import 'package:screw_calculator/features/dashboard/domain/usecases/upload_screenshot_usecase.dart';
+import 'package:screw_calculator/features/dashboard/presentation/cubit/dashboard_cubit.dart';
+import 'package:screw_calculator/features/dashboard/presentation/screens/dashboard_screen.dart';
+import 'package:screw_calculator/features/live/domain/repositories/live_game_repository.dart';
+import 'package:screw_calculator/core/theme/app_theme.dart';
+import 'package:screw_calculator/l10n/app_localizations.dart';
 
 import 'package:screw_calculator/core/season/season_art.dart';
 import 'package:screw_calculator/core/season/season_decor.dart';
@@ -21,6 +35,16 @@ class _Phone implements AppIcon {
     icon = season;
     changes++;
   }
+}
+
+class _Fake
+    implements
+        DashboardRepository,
+        ActiveGameRepository,
+        LastGamePublisher,
+        LiveGameRepository {
+  @override
+  dynamic noSuchMethod(Invocation i) => Future<void>.value();
 }
 
 void main() {
@@ -114,6 +138,60 @@ void main() {
         expect(File(f).existsSync(), isTrue, reason: f);
       }
     }
+  });
+
+  testWidgets('end-of-game dialog fits a small phone in a season', (t) async {
+    t.view
+      ..physicalSize = const Size(320, 568)
+      ..devicePixelRatio = 1;
+    addTearDown(t.view.reset);
+    addTearDown(sl.reset);
+    final fake = _Fake();
+    sl
+      ..registerSingleton<SeasonController>(
+        SeasonController(saved: '{"preview":"ramadan"}'),
+      )
+      ..registerSingleton<LiveGameRepository>(fake)
+      ..registerFactory<DashboardCubit>(
+        () => DashboardCubit(
+          saveGameUseCase: SaveGameUseCase(fake),
+          uploadScreenshotUseCase: UploadScreenshotUseCase(fake),
+          activeGameRepository: fake,
+          lastGamePublisher: fake,
+        ),
+      );
+    PlayerModel player(int id, int score) {
+      final p = PlayerModel(id: id, name: 'P$id');
+      for (var i = 0; i < 5; i++) {
+        p.addRoundScore(score);
+      }
+      return p;
+    }
+
+    await t.pumpWidget(
+      ScreenUtilInit(
+        designSize: const Size(414, 896),
+        minTextAdapt: true,
+        builder: (_, _) => MaterialApp(
+          locale: const Locale('ar'),
+          theme: AppTheme.dark,
+          supportedLocales: AppLocalizations.supportedLocales,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          home: DashboardScreen(players: [player(1, 2), player(2, 9)]),
+        ),
+      ),
+    );
+    await t.pump();
+    t.element(find.byType(Scaffold).first).read<DashboardCubit>()
+      ..finishAnnounced = false
+      ..hideMarquee();
+    await t.pump(const Duration(milliseconds: 100));
+    await t.pump(const Duration(seconds: 1));
+    expect(find.text('رمضان كريم'), findsOneWidget);
+    expect(find.byKey(const ValueKey('result-share')), findsOneWidget);
+    expect(t.takeException(), isNull);
+    await t.pumpWidget(const SizedBox());
+    await t.pump(const Duration(seconds: 6));
   });
 
   for (final season in [null, ...seasonPriority]) {

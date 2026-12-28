@@ -935,4 +935,7 @@ class AppLocalizationsAr extends AppLocalizations {
     );
     return '$greeting · باقي $_temp0';
   }
+
+  @override
+  String get promoInstall => 'حمّل';
 }

@@ -1740,6 +1740,12 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'{greeting} · باقي {days, plural, =1{يوم} =2{يومين} few{{days} أيام} other{{days} يوم}}'**
   String seasonCountdown(String greeting, int days);
+
+  /// No description provided for @promoInstall.
+  ///
+  /// In ar, this message translates to:
+  /// **'حمّل'**
+  String get promoInstall;
 }
 
 class _AppLocalizationsDelegate

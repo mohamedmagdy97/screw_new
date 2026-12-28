@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:qr_flutter/qr_flutter.dart';
+import 'package:screw_calculator/core/season/season_decor.dart';
+import 'package:screw_calculator/core/season/season_art.dart';
 import 'package:screw_calculator/core/constants/developer_info.dart';
 import 'package:screw_calculator/core/theme/app_palette.dart';
 import 'package:screw_calculator/core/theme/app_theme.dart';
-import 'package:screw_calculator/generated/assets.dart';
 
 /// صف في بطاقة المشاركة (لاعب أو فريق) مع مجموعه.
 class ShareResultEntry {
@@ -28,6 +29,8 @@ class ShareResultCard extends StatelessWidget {
     required this.downloadUrl,
     this.winnerBanner,
     this.madeByLabel,
+    this.season,
+    this.greeting,
   });
 
   /// ذهبي MegTech (الكارت دايمًا على خلفية بنفسجي غامق).
@@ -49,146 +52,187 @@ class ShareResultCard extends StatelessWidget {
   /// «من» قبل علامة MegTech في آخر الكارت، أو null لإخفائها.
   final String? madeByLabel;
 
+  /// المناسبة وتهنئتها، أو null = شكل الهوية العادي.
+  final String? season;
+  final String? greeting;
+
   @override
   Widget build(BuildContext context) {
     final best = entries.isEmpty ? null : entries.first.total;
     return Container(
       width: 360,
-      padding: const EdgeInsets.all(24),
+      clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
-        gradient: palette.brandGradient,
+        gradient: season == null
+            ? palette.brandGradient
+            : LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: lookOf(season).sky,
+              ),
         borderRadius: BorderRadius.circular(AppRadii.xl),
       ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
+      child: Stack(
         children: [
-          Image.asset(Assets.iconsMark, height: 64),
-          const SizedBox(height: 8),
-          Text(
-            title,
-            style: const TextStyle(
-              color: Colors.white,
-              fontSize: 22,
-              fontFamily: AppFonts.bold,
+          if (season case final dress?)
+            Positioned(
+              top: 0,
+              left: 0,
+              right: 0,
+              height: 130,
+              child: SeasonOrnaments(season: dress, lantern: 46),
             ),
-          ),
-          if (winnerBanner case final banner?) ...[
-            const SizedBox(height: 10),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-              decoration: BoxDecoration(
-                color: gold.withValues(alpha: 0.18),
-                borderRadius: BorderRadius.circular(AppRadii.pill),
-                border: Border.all(color: gold),
-              ),
-              child: Text(
-                banner,
-                textAlign: TextAlign.center,
-                style: const TextStyle(
-                  color: gold,
-                  fontSize: 16,
-                  fontFamily: AppFonts.bold,
-                ),
-              ),
-            ),
-          ],
-          const SizedBox(height: 16),
-          for (var i = 0; i < entries.length; i++)
-            _Row(
-              rank: i + 1,
-              entry: entries[i],
-              isWinner: entries[i].total == best,
-            ),
-          const SizedBox(height: 16),
-          Container(
-            padding: const EdgeInsets.all(10),
-            decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.14),
-              borderRadius: BorderRadius.circular(AppRadii.md),
-            ),
-            child: Row(
+          Padding(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
               children: [
-                Container(
-                  padding: const EdgeInsets.all(5),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(8),
+                SeasonLogo(size: season == null ? 64 : 84, season: season),
+                const SizedBox(height: 8),
+                if (greeting case final text?)
+                  Text(
+                    text,
+                    style: TextStyle(
+                      color: lookOf(season).accent,
+                      fontSize: 16,
+                      fontFamily: AppFonts.bold,
+                    ),
                   ),
-                  child: QrImageView(
-                    data: downloadUrl,
-                    size: 64,
-                    padding: EdgeInsets.zero,
-                    eyeStyle: const QrEyeStyle(
-                      eyeShape: QrEyeShape.square,
-                      color: Color(0xFF2E1065),
-                    ),
-                    dataModuleStyle: const QrDataModuleStyle(
-                      dataModuleShape: QrDataModuleShape.square,
-                      color: Color(0xFF2E1065),
-                    ),
+                Text(
+                  title,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 22,
+                    fontFamily: AppFonts.bold,
                   ),
                 ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                if (winnerBanner case final banner?) ...[
+                  const SizedBox(height: 10),
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 6,
+                    ),
+                    decoration: BoxDecoration(
+                      color: gold.withValues(alpha: 0.18),
+                      borderRadius: BorderRadius.circular(AppRadii.pill),
+                      border: Border.all(color: gold),
+                    ),
+                    child: Text(
+                      banner,
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(
+                        color: gold,
+                        fontSize: 16,
+                        fontFamily: AppFonts.bold,
+                      ),
+                    ),
+                  ),
+                ],
+                const SizedBox(height: 16),
+                for (var i = 0; i < entries.length; i++)
+                  _Row(
+                    rank: i + 1,
+                    entry: entries[i],
+                    isWinner: entries[i].total == best,
+                  ),
+                const SizedBox(height: 16),
+                Container(
+                  padding: const EdgeInsets.all(10),
+                  decoration: BoxDecoration(
+                    color: Colors.white.withValues(alpha: 0.14),
+                    borderRadius: BorderRadius.circular(AppRadii.md),
+                  ),
+                  child: Row(
                     children: [
-                      Text(
-                        downloadLabel,
-                        style: const TextStyle(
+                      Container(
+                        padding: const EdgeInsets.all(5),
+                        decoration: BoxDecoration(
                           color: Colors.white,
-                          fontSize: 15,
-                          fontFamily: AppFonts.bold,
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: QrImageView(
+                          data: downloadUrl,
+                          size: 64,
+                          padding: EdgeInsets.zero,
+                          eyeStyle: const QrEyeStyle(
+                            eyeShape: QrEyeShape.square,
+                            color: Color(0xFF2E1065),
+                          ),
+                          dataModuleStyle: const QrDataModuleStyle(
+                            dataModuleShape: QrDataModuleShape.square,
+                            color: Color(0xFF2E1065),
+                          ),
                         ),
                       ),
-                      const SizedBox(height: 2),
-                      Text(
-                        footer,
-                        style: TextStyle(
-                          color: Colors.white.withValues(alpha: 0.85),
-                          fontSize: 13,
-                          fontFamily: AppFonts.regular,
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              downloadLabel,
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 15,
+                                fontFamily: AppFonts.bold,
+                              ),
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              footer,
+                              style: TextStyle(
+                                color: Colors.white.withValues(alpha: 0.85),
+                                fontSize: 13,
+                                fontFamily: AppFonts.regular,
+                              ),
+                            ),
+                          ],
                         ),
                       ),
                     ],
                   ),
                 ),
+                if (madeByLabel case final madeBy?) ...[
+                  const SizedBox(height: 12),
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        madeBy,
+                        style: TextStyle(
+                          color: Colors.white.withValues(alpha: 0.8),
+                          fontSize: 12,
+                          fontFamily: AppFonts.regular,
+                        ),
+                      ),
+                      const SizedBox(width: 6),
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        textDirection: TextDirection.ltr,
+                        children: [
+                          Image.asset(
+                            DeveloperInfo.mark,
+                            width: 16,
+                            height: 16,
+                          ),
+                          const SizedBox(width: 4),
+                          const Text(
+                            DeveloperInfo.brand,
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontSize: 12,
+                              fontFamily: AppFonts.bold,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ],
               ],
             ),
           ),
-          if (madeByLabel case final madeBy?) ...[
-            const SizedBox(height: 12),
-            Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  madeBy,
-                  style: TextStyle(
-                    color: Colors.white.withValues(alpha: 0.8),
-                    fontSize: 12,
-                    fontFamily: AppFonts.regular,
-                  ),
-                ),
-                const SizedBox(width: 6),
-                Row(
-                  mainAxisSize: MainAxisSize.min,
-                  textDirection: TextDirection.ltr,
-                  children: [
-                    Image.asset(DeveloperInfo.mark, width: 16, height: 16),
-                    const SizedBox(width: 4),
-                    const Text(
-                      DeveloperInfo.brand,
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 12,
-                        fontFamily: AppFonts.bold,
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ],
         ],
       ),
     );

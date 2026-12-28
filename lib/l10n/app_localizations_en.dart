@@ -944,4 +944,7 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$greeting · $_temp0';
   }
+
+  @override
+  String get promoInstall => 'Install';
 }

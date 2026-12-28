@@ -73,6 +73,15 @@ void syncSeasonIconAfterIntro() {
   }
 }
 
+/// المناسبة دلوقتي، للي بيترسم بره شجرة الشاشة (كارت المشاركة).
+({String? dress, String? greeting}) get seasonNow {
+  final dress = _controller?.dress;
+  return (
+    dress: dress,
+    greeting: dress == null ? null : _controller?.active?.greeting,
+  );
+}
+
 /// بيعيد بناء الشكل لما المناسبة تتغير. [dress] = null يعني الشكل العادي.
 class SeasonBuilder extends StatelessWidget {
   const SeasonBuilder({required this.builder, super.key});

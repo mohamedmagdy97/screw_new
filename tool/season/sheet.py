@@ -16,6 +16,18 @@ for i, n in enumerate(names):
         sheet.paste(im, (10 + (i % 3) * (S + 10), 10 + (i // 3) * (S + 10) + row * (2 * S + 60)), m)
 sheet.save('design/store/check_design/season_icons.png')
 
+# السلايدر (3 أشكال)، وصفحة النتايج.
+def row(names, out, w=390, h=844):
+    im = Image.new('RGB', (len(names) * (w + 14) + 14, h + 28), (245, 243, 250))
+    for i, n in enumerate(names):
+        p = Image.open(f'tool/season/out/{n}.png').convert('RGB').resize((w, h), Image.LANCZOS)
+        im.paste(p, (14 + i * (w + 14), 14))
+    im.save(f'design/store/check_design/{out}.png')
+
+
+row(['slider_peek', 'slider_banner', 'slider_card'], 'slider_styles')
+row(['results_ramadan', 'share_ramadan', 'dialog_ramadan', 'results_eid', 'share_eid', 'results_ramadan_light'], 'season_results')
+
 # السبلاش (4 لحظات) والرئيسية: العادي، رمضان، العيد.
 W, H = 260, 563
 sheet = Image.new('RGB', (W * 5 + 60, H * 3 + 40), (245, 243, 250))
