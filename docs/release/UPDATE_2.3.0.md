@@ -8,6 +8,21 @@
 
 **ممنوع** بعد النشر حذف أو تغيير اسم أي `activity-alias` في `AndroidManifest.xml`: اللي أيقونته متغيرة هتختفي من عنده.
 
+## الملفات اللي بتترفع على Play Console
+| الحاجة | الملف |
+|---|---|
+| النسخة | `build/app/outputs/bundle/release/app-release.aab` (2.3.0 / 18) |
+| صور الموبايل (8، بالترتيب) | `design/store/play/phone-1-score.png` … `phone-8-rules.png` |
+| البانر | `design/store/play/feature-graphic-1024x500.png` |
+| الأيقونة | `design/store/play/icon-512.png` (زي ما هي) |
+
+الصور من Main store listing، ولازم تمسح القديمة الأول (الحد الأقصى 8).
+
+### الوصف القصير (80 حرف)
+```
+احسب نقط سكرو بسهولة: كروت، فرق، إحصائيات، ولعبة لايف لصحابك
+```
+
 ## Remote Config (الاتنين اختياري)
 `home_slider`: الشكل `peek` (الافتراضي) أو `banner` أو `card`
 ```json
