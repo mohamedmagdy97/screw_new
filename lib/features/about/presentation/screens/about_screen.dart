@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:in_app_review/in_app_review.dart';
 import 'package:package_info_plus/package_info_plus.dart';
+import 'package:screw_calculator/core/season/season_scope.dart';
+import 'package:screw_calculator/core/season/season_art.dart';
 import 'package:screw_calculator/app/di/service_locator.dart';
 import 'package:screw_calculator/core/constants/app_links.dart';
 import 'package:screw_calculator/core/constants/developer_info.dart';
@@ -14,7 +16,6 @@ import 'package:screw_calculator/core/widgets/custom_text.dart';
 import 'package:screw_calculator/core/helpers/url_launcher_data_source.dart';
 import 'package:screw_calculator/features/more_apps/domain/usecases/get_more_apps_usecase.dart';
 import 'package:screw_calculator/features/more_apps/presentation/widgets/more_apps_section.dart';
-import 'package:screw_calculator/generated/assets.dart';
 import 'package:screw_calculator/l10n/app_localizations.dart';
 import 'package:share_plus/share_plus.dart';
 
@@ -222,7 +223,10 @@ class _AppHero extends StatelessWidget {
           ),
           child: ClipRRect(
             borderRadius: BorderRadius.circular(AppRadii.xl),
-            child: Image.asset(Assets.iconsMark, width: 96, height: 96),
+            child: SeasonBuilder(
+              builder: (context, dress, _) =>
+                  SeasonLogo(size: 96, season: dress),
+            ),
           ),
         ),
         const SizedBox(height: 14),

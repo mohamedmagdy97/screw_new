@@ -17,6 +17,9 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
 import 'package:hive/hive.dart';
+import 'package:screw_calculator/features/more_apps/domain/usecases/get_more_apps_usecase.dart';
+import 'package:screw_calculator/features/more_apps/data/repositories/more_apps_repository_impl.dart';
+import 'package:screw_calculator/core/constants/app_links.dart';
 import 'package:screw_calculator/core/models/player_model.dart';
 import 'package:screw_calculator/core/theme/app_palette.dart';
 import 'package:screw_calculator/core/theme/app_theme.dart';
@@ -620,6 +623,31 @@ void main() {
       ),
     );
     await design('gamemode', img);
+  });
+
+  testWidgets('design home', (t) async {
+    ModeClass.mode = GameModeEnum.classic;
+    sl.registerLazySingleton<GetMoreAppsUseCase>(
+      () => GetMoreAppsUseCase(
+        MoreAppsRepositoryImpl(),
+        selfId: AppLinks.androidPackage,
+      ),
+    );
+    final img = await _capture(
+      t,
+      const HomeScreen(index: 0),
+      afterPump: () async {
+        await t.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 300)),
+        );
+        await t.pump(const Duration(milliseconds: 100));
+        await t.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 300)),
+        );
+        await t.pump(const Duration(milliseconds: 100));
+      },
+    );
+    await design('home', img);
   });
 
   testWidgets('design drawer', (t) async {

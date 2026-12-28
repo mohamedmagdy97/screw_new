@@ -462,5 +462,18 @@
   "liveEnded": "The host stopped the live game",
   "liveNotFound": "No live game with this code. Check the code, or the game may have ended.",
   "liveLoadError": "Couldn't reach the game. Check your connection.",
-  "aboutPrivacy": "Privacy policy"
+  "aboutPrivacy": "Privacy policy",
+  "seasonIconTitle": "Seasonal icon",
+  "seasonIconSubtitle": "The app icon dresses up for Ramadan and Eid",
+  "seasonCountdown": "{greeting} · {days, plural, =1{1 day left} other{{days} days left}}",
+  "@seasonCountdown": {
+    "placeholders": {
+      "greeting": {
+        "type": "String"
+      },
+      "days": {
+        "type": "int"
+      }
+    }
+  }
 }

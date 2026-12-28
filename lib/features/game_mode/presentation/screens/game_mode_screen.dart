@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:screw_calculator/core/season/season_scope.dart';
+import 'package:screw_calculator/core/season/season_mode.dart';
+import 'package:screw_calculator/core/season/season_decor.dart';
+import 'package:screw_calculator/core/season/season_art.dart';
 import 'package:screw_calculator/app/di/service_locator.dart';
 import 'package:screw_calculator/core/helpers/firebase_notification_service.dart';
 import 'package:screw_calculator/core/l10n/content_direction.dart';
@@ -18,7 +22,6 @@ import 'package:screw_calculator/features/dashboard/presentation/screens/dashboa
 import 'package:screw_calculator/features/game_mode/domain/entities/game_mode_item_entity.dart';
 import 'package:screw_calculator/features/game_mode/presentation/cubit/game_mode_cubit.dart';
 import 'package:screw_calculator/features/home/presentation/screens/home_screen.dart';
-import 'package:screw_calculator/generated/assets.dart';
 import 'package:screw_calculator/l10n/app_localizations.dart';
 
 class GameMode extends StatefulWidget {
@@ -219,45 +222,98 @@ class _HeroHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final palette = context.palette;
+    return SeasonBuilder(
+      builder: (context, dress, active) {
+        final sky = lookOf(dress).sky;
+        final card = active != null && active.settings.card;
+        return DecoratedBox(
+          decoration: BoxDecoration(
+            borderRadius: const BorderRadius.vertical(
+              bottom: Radius.circular(36),
+            ),
+            boxShadow: [
+              BoxShadow(
+                color: (dress == null ? palette.brand : sky[1]).withValues(
+                  alpha: 0.35,
+                ),
+                blurRadius: 24,
+                offset: const Offset(0, 10),
+              ),
+            ],
+          ),
+          child: Stack(
+            children: [
+              Positioned.fill(
+                child: SeasonHeaderBackground(
+                  season: dress,
+                  normal: palette.brandGradient,
+                  radius: 36,
+                  lantern: 52,
+                ),
+              ),
+              Container(
+                width: double.infinity,
+                padding: EdgeInsets.fromLTRB(
+                  24,
+                  MediaQuery.of(context).padding.top + 28,
+                  24,
+                  30,
+                ),
+                child: Column(
+                  children: [
+                    SeasonLogo(size: 92, season: dress),
+                    const SizedBox(height: 14),
+                    CustomText(
+                      text: l10n.appName,
+                      fontSize: 26,
+                      fontFamily: AppFonts.bold,
+                      color: Colors.white,
+                    ),
+                    const SizedBox(height: 4),
+                    CustomText(
+                      text: l10n.heroTagline,
+                      fontSize: 14,
+                      color: Colors.white.withValues(alpha: 0.85),
+                    ),
+                    if (card) ...[
+                      const SizedBox(height: 12),
+                      _SeasonChip(active: active),
+                    ],
+                  ],
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+}
+
+/// تهنئة المناسبة، أو العد التنازلي قبلها.
+class _SeasonChip extends StatelessWidget {
+  const _SeasonChip({required this.active});
+
+  final ActiveSeason active;
+
+  @override
+  Widget build(BuildContext context) {
+    final look = lookOf(active.key);
     return Container(
-      width: double.infinity,
-      padding: EdgeInsets.fromLTRB(
-        24,
-        MediaQuery.of(context).padding.top + 28,
-        24,
-        30,
-      ),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
       decoration: BoxDecoration(
-        gradient: palette.brandGradient,
-        borderRadius: const BorderRadius.vertical(bottom: Radius.circular(36)),
-        boxShadow: [
-          BoxShadow(
-            color: palette.brand.withValues(alpha: 0.35),
-            blurRadius: 24,
-            offset: const Offset(0, 10),
-          ),
-        ],
+        color: Colors.black.withValues(alpha: 0.28),
+        borderRadius: BorderRadius.circular(AppRadii.pill),
+        border: Border.all(color: look.accent.withValues(alpha: 0.6)),
       ),
-      child: Column(
-        children: [
-          ClipRRect(
-            borderRadius: BorderRadius.circular(22),
-            child: Image.asset(Assets.iconsMark, width: 76, height: 76),
-          ),
-          const SizedBox(height: 14),
-          CustomText(
-            text: l10n.appName,
-            fontSize: 26,
-            fontFamily: AppFonts.bold,
-            color: Colors.white,
-          ),
-          const SizedBox(height: 4),
-          CustomText(
-            text: l10n.heroTagline,
-            fontSize: 14,
-            color: Colors.white.withValues(alpha: 0.85),
-          ),
-        ],
+      child: CustomText(
+        text: active.isUpcoming
+            ? AppLocalizations.of(
+                context,
+              ).seasonCountdown(active.greeting, active.startsIn)
+            : active.greeting,
+        fontSize: 14,
+        color: look.accent,
       ),
     );
   }

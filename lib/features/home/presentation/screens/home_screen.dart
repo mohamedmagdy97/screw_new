@@ -7,6 +7,7 @@ import 'package:screw_calculator/features/home/presentation/controller/home_cont
 import 'package:screw_calculator/features/home/presentation/widgets/classic_mode.dart';
 import 'package:screw_calculator/features/home/presentation/widgets/drawer_widget.dart';
 import 'package:screw_calculator/features/home/presentation/widgets/friends_mode.dart';
+import 'package:screw_calculator/features/promo/presentation/promo_slider.dart';
 import 'package:screw_calculator/l10n/app_localizations.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -46,11 +47,22 @@ class _HomeScreenState extends State<HomeScreen> {
         ),
         endDrawer: const DrawerWidget(),
         bottomNavigationBar: const BottomNavigationText(),
-        body: Form(
-          key: homeData.formKey,
-          child: ModeClass.mode == GameModeEnum.classic
-              ? const ClassicMode()
-              : const FriendsMode(),
+        body: Column(
+          children: [
+            // بيستخبى والكيبورد مفتوح عشان خانات الأسماء تاخد المساحة.
+            Offstage(
+              offstage: MediaQuery.viewInsetsOf(context).bottom > 0,
+              child: const PromoSlider(),
+            ),
+            Expanded(
+              child: Form(
+                key: homeData.formKey,
+                child: ModeClass.mode == GameModeEnum.classic
+                    ? const ClassicMode()
+                    : const FriendsMode(),
+              ),
+            ),
+          ],
         ),
       ),
     );

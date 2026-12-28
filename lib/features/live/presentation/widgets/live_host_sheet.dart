@@ -76,7 +76,7 @@ class LiveHostSheet extends StatelessWidget {
               ),
               child: QrImageView(
                 key: const ValueKey('live-qr'),
-                data: LiveCode.qrData(code),
+                data: LiveCode.link(code),
                 size: 200,
                 padding: EdgeInsets.zero,
                 eyeStyle: const QrEyeStyle(
@@ -123,7 +123,9 @@ class LiveHostSheet extends StatelessWidget {
               child: FilledButton.icon(
                 onPressed: () => SharePlus.instance.share(
                   ShareParams(
-                    text: l10n.liveShareText(code, AppLinks.playStore),
+                    text:
+                        '${l10n.liveShareText(code, AppLinks.playStore)}\n'
+                        '${LiveCode.link(code)}',
                   ),
                 ),
                 icon: const Icon(Icons.share_rounded, size: 20),

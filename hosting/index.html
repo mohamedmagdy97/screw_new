@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>سكرو حاسبة — لايف</title>
+<style>
+:root{--bg:#0f0b18;--card:#1c1629;--line:#342a4a;--text:#f4f1fa;--soft:#a79fbc;--brand:#8b5cf6;--win:#34d399}
+@media (prefers-color-scheme:light){:root{--bg:#f6f4fb;--card:#fff;--line:#e4def2;--text:#1c1530;--soft:#6b6385;--brand:#7c3aed;--win:#059669}}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:system-ui,sans-serif;padding:16px;max-width:520px;margin:auto}
+header{background:linear-gradient(135deg,#8b5cf6,#6366f1);color:#fff;border-radius:20px;padding:18px;text-align:center}
+header h1{font-size:20px}header p{font-size:13px;opacity:.85;margin-top:4px}
+form{display:flex;gap:8px;margin-top:16px}
+input{flex:1;min-width:0;background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:14px;padding:12px;font-size:18px;text-align:center;text-transform:uppercase;direction:ltr}
+button,.btn{background:var(--brand);color:#fff;border:0;border-radius:14px;padding:12px 18px;font-size:15px;text-decoration:none;text-align:center}
+#msg{text-align:center;color:var(--soft);margin:20px 0}
+.row{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin-top:10px}
+.row:first-child{border-color:var(--win)}
+.rank{width:24px;color:var(--soft)}.name{flex:1;min-width:0;overflow-wrap:anywhere}
+.name small{display:block;color:var(--soft);font-size:12px;direction:ltr;text-align:right}
+.total{font-size:22px;font-weight:700}
+.get{display:block;margin:24px 0}
+</style>
+</head>
+<body>
+<header><h1>سكرو حاسبة</h1><p id="sub">تابع النتيجة لايف</p></header>
+<form id="form"><input id="code" maxlength="6" placeholder="ABC123" autocomplete="off" aria-label="كود اللعبة"><button>تابع</button></form>
+<div id="msg" role="status"></div>
+<div id="board"></div>
+<a class="btn get" href="https://play.google.com/store/apps/details?id=com.megTech.screw_calculator">حمّل سكرو حاسبة من Google Play</a>
+<script>
+const API = 'https://firestore.googleapis.com/v1/projects/screw-e662c/databases/(default)/documents/live_games/';
+const $ = id => document.getElementById(id);
+let code = '', timer = 0, last = null;
+
+// قيم Firestore المكتوبة بالأنواع -> قيم عادية.
+function val(v) {
+  if ('mapValue' in v) return obj(v.mapValue.fields || {});
+  if ('arrayValue' in v) return (v.arrayValue.values || []).map(val);
+  if ('integerValue' in v) return Number(v.integerValue);
+  return Object.values(v)[0];
+}
+function obj(f) { return Object.fromEntries(Object.entries(f).map(([k, v]) => [k, val(v)])); }
+
+function el(cls, text) {
+  const d = document.createElement('div');
+  d.className = cls;
+  if (text !== undefined) d.textContent = text;
+  return d;
+}
+
+function render(g) {
+  const list = (g.teams && g.teams.length ? g.teams : g.players) || [];
+  const rows = [...list].sort((a, b) => a.total - b.total).map((p, i) => {
+    const row = el('row'), name = el('name', p.name);
+    const rounds = (p.rounds || []).filter(r => r !== '');
+    if (rounds.length) {
+      const s = document.createElement('small');
+      s.textContent = rounds.join(' · ');
+      name.append(s);
+    }
+    row.append(el('rank', i + 1), name, el('total', p.total));
+    return row;
+  });
+  $('board').replaceChildren(...rows);
+  $('sub').textContent = 'كود ' + code + (g.finished ? ' — اللعبة خلصت' : ' — الجولة ' + Math.min(g.round || 1, 5));
+}
+
+async function poll() {
+  clearTimeout(timer);
+  if (document.hidden) return;
+  const current = code;
+  let again = true;
+  try {
+    const r = await fetch(API + current, {cache: 'no-store'});
+    if (current !== code) return;
+    if (r.status === 404) {
+      $('msg').textContent = last ? 'صاحب اللعبة وقّف اللايف' : 'مفيش لعبة بالكود ده';
+      again = false;
+    } else if (!r.ok) {
+      throw new Error(r.status);
+    } else {
+      last = obj((await r.json()).fields || {});
+      render(last);
+      $('msg').textContent = last.ended ? 'صاحب اللعبة وقّف اللايف' : '';
+      again = !last.ended;
+    }
+  } catch (e) {
+    $('msg').textContent = 'مفيش اتصال، بنحاول تاني…';
+  }
+  if (again && current === code) timer = setTimeout(poll, 5000);
+}
+
+function watch(input) {
+  const c = input.toUpperCase().replace(/[\s-]/g, '');
+  if (!/^[A-HJ-NP-Z2-9]{6}$/.test(c)) {
+    if (input) $('msg').textContent = 'الكود 6 حروف وأرقام';
+    return;
+  }
+  code = c; last = null;
+  $('code').value = c;
+  $('board').replaceChildren();
+  $('msg').textContent = 'بنحمّل…';
+  poll();
+}
+
+$('form').onsubmit = e => { e.preventDefault(); watch($('code').value); };
+document.addEventListener('visibilitychange', () => { if (!document.hidden && code) poll(); });
+watch(new URLSearchParams(location.search).get('c') || '');
+</script>
+</body>
+</html>

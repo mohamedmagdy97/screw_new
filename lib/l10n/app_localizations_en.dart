@@ -926,4 +926,22 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get aboutPrivacy => 'Privacy policy';
+
+  @override
+  String get seasonIconTitle => 'Seasonal icon';
+
+  @override
+  String get seasonIconSubtitle =>
+      'The app icon dresses up for Ramadan and Eid';
+
+  @override
+  String seasonCountdown(String greeting, int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days days left',
+      one: '1 day left',
+    );
+    return '$greeting · $_temp0';
+  }
 }

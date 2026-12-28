@@ -1722,6 +1722,24 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'سياسة الخصوصية'**
   String get aboutPrivacy;
+
+  /// No description provided for @seasonIconTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'أيقونة المناسبات'**
+  String get seasonIconTitle;
+
+  /// No description provided for @seasonIconSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'أيقونة التطبيق بتلبس رمضان والعيد'**
+  String get seasonIconSubtitle;
+
+  /// No description provided for @seasonCountdown.
+  ///
+  /// In ar, this message translates to:
+  /// **'{greeting} · باقي {days, plural, =1{يوم} =2{يومين} few{{days} أيام} other{{days} يوم}}'**
+  String seasonCountdown(String greeting, int days);
 }
 
 class _AppLocalizationsDelegate

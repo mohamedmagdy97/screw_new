@@ -916,4 +916,23 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get aboutPrivacy => 'سياسة الخصوصية';
+
+  @override
+  String get seasonIconTitle => 'أيقونة المناسبات';
+
+  @override
+  String get seasonIconSubtitle => 'أيقونة التطبيق بتلبس رمضان والعيد';
+
+  @override
+  String seasonCountdown(String greeting, int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days يوم',
+      few: '$days أيام',
+      two: 'يومين',
+      one: 'يوم',
+    );
+    return '$greeting · باقي $_temp0';
+  }
 }

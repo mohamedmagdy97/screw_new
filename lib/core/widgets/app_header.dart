@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:screw_calculator/core/season/season_scope.dart';
+import 'package:screw_calculator/core/season/season_decor.dart';
 import 'package:screw_calculator/core/l10n/content_direction.dart';
 import 'package:screw_calculator/core/theme/app_palette.dart';
 import 'package:screw_calculator/core/theme/app_theme.dart';
@@ -35,12 +37,12 @@ class AppHeader extends StatelessWidget implements PreferredSizeWidget {
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(bottom: Radius.circular(28)),
       ),
-      flexibleSpace: Container(
-        decoration: BoxDecoration(
-          gradient: palette.brandGradient,
-          borderRadius: const BorderRadius.vertical(
-            bottom: Radius.circular(28),
-          ),
+      flexibleSpace: SeasonBuilder(
+        builder: (context, dress, _) => SeasonHeaderBackground(
+          season: dress,
+          normal: palette.brandGradient,
+          radius: 28,
+          lantern: 30,
         ),
       ),
       leadingWidth: 72,

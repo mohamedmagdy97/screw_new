@@ -63,7 +63,7 @@ void main() {
     test('parses typed codes and QR contents, rejects the rest', () {
       expect(LiveCode.parse(' abc234 '), 'ABC234');
       expect(LiveCode.parse('screwlive:ABC234'), 'ABC234');
-      expect(LiveCode.parse(LiveCode.qrData('XYZ789')), 'XYZ789');
+      expect(LiveCode.parse(LiveCode.link('XYZ789')), 'XYZ789');
       expect(LiveCode.parse('ABC23'), isNull);
       expect(LiveCode.parse('ABC2O4'), isNull); // O مش في الأبجدية
       expect(LiveCode.parse('https://evil.com'), isNull);

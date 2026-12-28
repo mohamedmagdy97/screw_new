@@ -1,11 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:screw_calculator/core/theme/app_palette.dart';
-import 'package:screw_calculator/core/theme/app_theme.dart';
-import 'package:screw_calculator/core/widgets/custom_text.dart';
+import 'package:screw_calculator/core/season/season_scope.dart';
+import 'package:screw_calculator/core/season/season_intro.dart';
 import 'package:screw_calculator/features/game_mode/presentation/screens/game_mode_screen.dart';
 import 'package:screw_calculator/features/onboarding/presentation/screens/onboarding_screen.dart';
-import 'package:screw_calculator/generated/assets.dart';
 import 'package:screw_calculator/l10n/app_localizations.dart';
 
 class SplashScreen extends StatefulWidget {
@@ -17,10 +14,11 @@ class SplashScreen extends StatefulWidget {
 
 class _SplashScreenState extends State<SplashScreen> {
   Future<void> getNextPage() async {
-    Future.delayed(const Duration(milliseconds: 2000), () async {
+    Future.delayed(const Duration(milliseconds: 2600), () async {
       if (!mounted) {
         return;
       }
+      syncSeasonIconAfterIntro();
       final bool seenOnboarding = await OnboardingScreen.wasSeen();
       if (!mounted) {
         return;
@@ -68,42 +66,16 @@ class _SplashScreenState extends State<SplashScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final palette = context.palette;
+    final l10n = AppLocalizations.of(context);
     return Scaffold(
-      body: SafeArea(
-        child: Column(
-          children: [
-            const Spacer(flex: 3),
-            TweenAnimationBuilder<double>(
-              tween: Tween(begin: 0, end: 1),
-              duration: const Duration(milliseconds: 900),
-              curve: Curves.easeOutBack,
-              builder: (context, t, child) => Opacity(
-                opacity: t.clamp(0, 1),
-                child: Transform.scale(scale: 0.85 + 0.15 * t, child: child),
-              ),
-              child: Image.asset(Assets.iconsIcon, height: 0.3.sh),
-            ),
-            const SizedBox(height: 16),
-            CustomText(
-              text: AppLocalizations.of(context).splashSalawat,
-              fontSize: 16,
-              color: palette.textSecondary,
-            ),
-            const Spacer(flex: 3),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 72),
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(AppRadii.pill),
-                child: LinearProgressIndicator(
-                  minHeight: 5,
-                  backgroundColor: palette.border,
-                  color: palette.brand,
-                ),
-              ),
-            ),
-            const SizedBox(height: 48),
-          ],
+      backgroundColor: splashColor,
+      body: SeasonBuilder(
+        builder: (context, dress, active) => SeasonIntro(
+          season: dress,
+          title: dress == null || active == null
+              ? l10n.heroTagline
+              : active.greeting,
+          subtitle: l10n.splashSalawat,
         ),
       ),
     );

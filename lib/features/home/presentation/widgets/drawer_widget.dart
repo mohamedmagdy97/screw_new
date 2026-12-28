@@ -4,6 +4,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:package_info_plus/package_info_plus.dart';
+import 'package:screw_calculator/features/home/presentation/widgets/season_icon_tile.dart';
+import 'package:screw_calculator/core/season/season_scope.dart';
+import 'package:screw_calculator/core/season/season_art.dart';
 import 'package:screw_calculator/app/di/service_locator.dart';
 import 'package:screw_calculator/core/constants/app_links.dart';
 import 'package:screw_calculator/core/helpers/remote_config.dart';
@@ -29,7 +32,6 @@ import 'package:screw_calculator/features/show_video/presentation/screens/show_v
 import 'package:screw_calculator/features/stats/presentation/screens/stats_screen.dart';
 import 'package:screw_calculator/features/tournament/presentation/screens/tournament_screen.dart';
 import 'package:screw_calculator/features/users_screenshoot_sharing/presentation/screens/user_sc_sharing_screen.dart';
-import 'package:screw_calculator/generated/assets.dart';
 import 'package:screw_calculator/l10n/app_localizations.dart';
 import 'package:share_plus/share_plus.dart';
 
@@ -180,6 +182,7 @@ class _DrawerWidgetState extends State<DrawerWidget> {
 
                   DrawerSectionLabel(l10n.drawerSectionSettings),
                   const WeeklyReminderTile(),
+                  const SeasonIconTile(),
                   DrawerTile(
                     icon: Icons.block_rounded,
                     title: l10n.blockedUsers,
@@ -224,7 +227,10 @@ class _DrawerHeader extends StatelessWidget {
         children: [
           ClipRRect(
             borderRadius: BorderRadius.circular(16),
-            child: Image.asset(Assets.iconsMark, width: 58, height: 58),
+            child: SeasonBuilder(
+              builder: (context, dress, _) =>
+                  SeasonLogo(size: 58, season: dress),
+            ),
           ),
           const SizedBox(width: 14),
           Expanded(
